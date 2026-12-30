@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configured initial `.env` with generated `APP_KEY` and ran initial SQLite database migrations (`users`, `cache`, `jobs`).
 - Added Node dependencies (`npm install`) and verified production asset compilation (`npm run build`) and test suite (`php artisan test` — 26 passed, 63 assertions).
 - Created `CHANGELOG.md` to track all project changes.
+- Configured and verified PostgreSQL `19.0` connection (`pgsql`) to database `GuideSec` (`127.0.0.1:5432`) with 13 existing schema tables.
 
 ## [0.1.0] - 2026-12-30
 
