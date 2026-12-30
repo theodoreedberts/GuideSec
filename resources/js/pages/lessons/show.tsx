@@ -47,11 +47,22 @@ interface LessonShowProps {
     geminiModel: string;
 }
 
-function getCsrfToken(): string {
+function getCsrfHeaders(): Record<string, string> {
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    if (cookieMatch) {
+        return {
+            'X-XSRF-TOKEN': decodeURIComponent(cookieMatch[1]),
+        };
+    }
+
     const meta = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-    if (meta) return meta;
-    const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
-    return match ? decodeURIComponent(match[1]) : '';
+    if (meta) {
+        return {
+            'X-CSRF-TOKEN': meta,
+        };
+    }
+
+    return {};
 }
 
 export default function LessonShow({
@@ -89,8 +100,8 @@ export default function LessonShow({
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                    'X-XSRF-TOKEN': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...getCsrfHeaders(),
                 },
                 credentials: 'same-origin',
                 body: JSON.stringify({
@@ -141,8 +152,8 @@ export default function LessonShow({
             method: 'POST',
             headers: {
                 Accept: 'application/json',
-                'X-CSRF-TOKEN': getCsrfToken(),
-                'X-XSRF-TOKEN': getCsrfToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+                ...getCsrfHeaders(),
             },
             credentials: 'same-origin',
         });
