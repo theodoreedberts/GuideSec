@@ -29,12 +29,13 @@ export interface SharedData {
 }
 
 export interface User {
-    id: number;
+    user_id: string;
+    full_name: string;
     name: string;
     email: string;
+    role: 'learner' | 'instructor' | 'admin';
+    skill_level: 'beginner' | 'intermediate' | 'advanced';
     avatar?: string;
-    email_verified_at: string | null;
     created_at: string;
-    updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
 }

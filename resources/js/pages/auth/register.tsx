@@ -9,17 +9,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
 
-interface RegisterForm {
-    name: string;
+type RegisterForm = {
+    full_name: string;
     email: string;
+    skill_level: 'beginner' | 'intermediate' | 'advanced';
     password: string;
     password_confirmation: string;
-}
+};
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
-        name: '',
+        full_name: '',
         email: '',
+        skill_level: 'beginner',
         password: '',
         password_confirmation: '',
     });
@@ -32,25 +34,25 @@ export default function Register() {
     };
 
     return (
-        <AuthLayout title="Create an account" description="Enter your details below to create your account">
+        <AuthLayout title="Create your GuideSec account" description="Start balanced Red Team & Blue Team Socratic learning">
             <Head title="Register" />
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
+            <form className="flex flex-col gap-5" onSubmit={submit}>
+                <div className="grid gap-5">
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Name</Label>
+                        <Label htmlFor="full_name">Full name</Label>
                         <Input
-                            id="name"
+                            id="full_name"
                             type="text"
                             required
                             autoFocus
                             tabIndex={1}
                             autoComplete="name"
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
+                            value={data.full_name}
+                            onChange={(e) => setData('full_name', e.target.value)}
                             disabled={processing}
                             placeholder="Full name"
                         />
-                        <InputError message={errors.name} className="mt-2" />
+                        <InputError message={errors.full_name} />
                     </div>
 
                     <div className="grid gap-2">
@@ -67,6 +69,22 @@ export default function Register() {
                             placeholder="email@example.com"
                         />
                         <InputError message={errors.email} />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="skill_level">Initial skill level</Label>
+                        <select
+                            id="skill_level"
+                            value={data.skill_level}
+                            onChange={(e) => setData('skill_level', e.target.value as RegisterForm['skill_level'])}
+                            disabled={processing}
+                            className="border-input bg-background ring-offset-background focus-visible:ring-ring flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                        <InputError message={errors.skill_level} />
                     </div>
 
                     <div className="grid gap-2">

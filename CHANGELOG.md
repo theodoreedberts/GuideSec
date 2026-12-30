@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Node dependencies (`npm install`) and verified production asset compilation (`npm run build`) and test suite (`php artisan test` — 26 passed, 63 assertions).
 - Created `CHANGELOG.md` to track all project changes.
 - Configured and verified PostgreSQL `19.0` connection (`pgsql`) to database `GuideSec` (`127.0.0.1:5432`) with 13 existing schema tables.
+- Implemented all 13 UUID-based Eloquent models matching the PostgreSQL 3NF schema in `README.md` (`User`, `Track`, `Module`, `Lesson`, `UserTrackEnrollment`, `UserLessonProgress`, `ChatSession`, `ChatMessage`, `GuardrailLog`, `Assessment`, `UserAssessmentAttempt`, `Badge`, `UserBadge`) and updated authentication/profile flows for `user_id`, `full_name`, `password_hash`, `role`, and `skill_level`.
+- Built server-side Google Gemini API integration (`GeminiClient`, `AiMentorService`, `AssessmentEvaluatorService`) with `GEMINI_API_KEY` isolation, token usage tracking (`chat_messages.token_count`), tiered Level 1–3 Socratic hint guidelines, and graceful curated fallback when `GEMINI_API_KEY` is unset.
+- Built `GuardrailEngine` with pre-LLM prompt inspection (`direct_answer_request`, `execution_request`, `malicious_payload`, `prompt_injection`), post-LLM output filtering, and automatic audit persistence into `guardrail_logs`.
+- Built `BadgeService`, role-based access middleware (`EnsureUserHasRole`), and full Inertia + React + TypeScript pages (`welcome`, `dashboard`, `tracks/index`, `tracks/show`, `lessons/show`, `assessments/show`, `badges/index`, `instructor/index`, `admin/index`).
+- Seeded PostgreSQL `GuideSec` via `GuideSecSeeder` with demo accounts (`learner`, `instructor`, `admin`), Red Team / Blue Team / Foundations tracks, modules, lessons with Level 1–3 hints, assessments, and badges.
+- Verified production Vite build (`npm run build`) and guardrail/rubric-isolation test suite (`php artisan test tests/Feature/GuideSecGuardrailTest.php` — 7 passed, 13 assertions).
+
+### Changed
+- Switched `.env` `APP_NAME` to `GuideSec`, `SESSION_DRIVER`/`CACHE_STORE` to `file`, and `QUEUE_CONNECTION` to `sync` to align cleanly with the 13-table PostgreSQL schema without requiring extra Laravel system tables.
+
+### Fixed
+- Updated default Gemini model from `gemini-2.5-flash` (HTTP 404 for new users) to `gemini-3.5-flash-lite` in `.env`, `config/services.php`, and `GeminiClient.php`.
 
 ## [0.1.0] - 2026-12-30
 
