@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Updated default Gemini model from `gemini-2.5-flash` (HTTP 404 for new users) to `gemini-3.5-flash-lite` in `.env`, `config/services.php`, and `GeminiClient.php`.
 - Aligned `database/migrations/0001_01_01_000000_create_users_table.php`, `UserFactory.php`, `NewPasswordController.php`, and Feature tests (`RegistrationTest`, `ProfileUpdateTest`, `PasswordUpdateTest`) with GuideSec's 13-table UUID schema (`user_id`, `full_name`, `password_hash`, `role`, `skill_level`) so GitHub Actions CI (`./vendor/bin/phpunit`) passes 100% (29 tests, 66 assertions).
+- Fixed HTTP 419 CSRF mismatch in `lessons/show.tsx` when sending AI Mentor requests after Inertia login by prioritizing Laravel's refreshed `XSRF-TOKEN` cookie via the `X-XSRF-TOKEN` header.
 
 ## [0.1.0] - 2026-12-30
 
