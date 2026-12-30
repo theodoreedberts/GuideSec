@@ -1,4 +1,4 @@
-# Project Proposal & Database Documentation
+# Project Documentation
 
 ---
 
