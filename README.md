@@ -33,6 +33,14 @@ Key architectural and pedagogical characteristics include:
 3. **Pedagogical & Ethical Guardrail Engine:** A dedicated policy layer inspects user prompts and AI outputs to detect attempts to extract direct answers, request automated execution, or generate malicious payloads. Triggered events are logged in `guardrail_logs` for research evaluation and system auditing.
 4. **Research-Ready Telemetry:** Every chat interaction, hint escalation, guardrail trigger, and assessment attempt is structured in a normalized relational database, enabling empirical analysis of Human-AI learning interactions for academic publication.
 
+### 3.1. API Key Management & Security
+
+To integrate with external Large Language Model (LLM) providers securely, **GuideSec** enforces strict API key governance:
+- **Server-Side Isolation:** LLM provider API keys (e.g., `LLM_API_KEY`) are stored exclusively in server-side environment variables or a dedicated secrets manager. Keys are never hardcoded in source repositories, never exposed to frontend/client code, and never stored in plaintext inside the database.
+- **Authenticated Proxy Mediation:** Learners do not call LLM endpoints directly. All chat requests pass through the backend **AI Mentor Service**, which authenticates the user session, applies rate limiting and pedagogical guardrails, and attaches the API key server-side.
+- **Quota & Cost Monitoring:** Token consumption per request is recorded in `chat_messages.token_count` to track API key usage, prevent quota exhaustion, and support cost evaluation in research deployments.
+- **Environment Scoping & Rotation:** Separate API keys are provisioned for development, staging, and production environments with least-privilege scopes and periodic key rotation.
+
 ---
 
 ## 4. Objectives
