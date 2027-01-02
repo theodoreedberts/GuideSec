@@ -232,7 +232,8 @@ export default function LessonShow({
                                     <div>
                                         <CardTitle className="text-base">Socratic AI Mentor</CardTitle>
                                         <CardDescription className="text-xs">
-                                            Guide, Don&apos;t Execute · {geminiConfigured ? geminiModel : 'Curated Fallback'} · Max Hint: L{highestHint}
+                                            Guide, Don&apos;t Execute · {geminiConfigured ? geminiModel : 'Curated Fallback'} · Max Hint: L
+                                            {highestHint}
                                         </CardDescription>
                                     </div>
                                 </div>

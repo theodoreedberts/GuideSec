@@ -43,14 +43,14 @@ export default function TracksIndex({ tracks, activeCategory }: { tracks: TrackS
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Learning Tracks — GuideSec" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-col items-center gap-4 text-center">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Cybersecurity Learning Tracks</h1>
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-muted-foreground mt-1 text-sm">
                             Enroll in Red Team, Blue Team, or Dual-Track Foundations curricula guided by the Socratic AI Mentor.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap justify-center gap-2">
                         {categories.map((cat) => (
                             <Button
                                 key={cat.key}
@@ -79,11 +79,7 @@ export default function TracksIndex({ tracks, activeCategory }: { tracks: TrackS
                                         }
                                         variant={track.category === 'foundations' ? 'secondary' : 'default'}
                                     >
-                                        {track.category === 'red_team'
-                                            ? 'Red Team'
-                                            : track.category === 'blue_team'
-                                              ? 'Blue Team'
-                                              : 'Foundations'}
+                                        {track.category === 'red_team' ? 'Red Team' : track.category === 'blue_team' ? 'Blue Team' : 'Foundations'}
                                     </Badge>
                                     {!track.is_published && <Badge variant="outline">Draft</Badge>}
                                     {track.enrollment_status && (

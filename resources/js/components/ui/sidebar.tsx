@@ -6,7 +6,6 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -14,8 +13,7 @@ import { cn } from '@/lib/utils';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar:state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = '16rem';
-const SIDEBAR_WIDTH_MOBILE = '18rem';
+const SIDEBAR_WIDTH = '260px';
 const SIDEBAR_WIDTH_ICON = '3rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
@@ -72,20 +70,28 @@ const SidebarProvider = React.forwardRef<
 
     // Helper to toggle the sidebar.
     const toggleSidebar = React.useCallback(() => {
-        return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-    }, [isMobile, setOpen, setOpenMobile]);
+        setOpen((open) => !open);
+    }, [setOpen]);
 
-    // Listen for mobile navigation events
+    // Close sidebar on navigation (e.g. mobile or route change) and Escape key
     React.useEffect(() => {
         const handleMobileNavigation = () => {
-            if (isMobile) {
-                setOpenMobile(false);
+            setOpen(false);
+        };
+
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && open) {
+                setOpen(false);
             }
         };
 
         window.addEventListener('mobile-navigation', handleMobileNavigation);
-        return () => window.removeEventListener('mobile-navigation', handleMobileNavigation);
-    }, [isMobile, setOpenMobile]);
+        window.addEventListener('keydown', handleEscape);
+        return () => {
+            window.removeEventListener('mobile-navigation', handleMobileNavigation);
+            window.removeEventListener('keydown', handleEscape);
+        };
+    }, [open, setOpen]);
 
     // Adds a keyboard shortcut to toggle the sidebar.
     React.useEffect(() => {
@@ -148,7 +154,7 @@ const Sidebar = React.forwardRef<
         collapsible?: 'offcanvas' | 'icon' | 'none';
     }
 >(({ side = 'left', variant = 'sidebar', collapsible = 'offcanvas', className, children, ...props }, ref) => {
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+    const { state, open, setOpen, toggleSidebar } = useSidebar();
 
     if (collapsible === 'none') {
         return (
@@ -158,68 +164,60 @@ const Sidebar = React.forwardRef<
         );
     }
 
-    if (isMobile) {
-        return (
-            <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-                <SheetContent
-                    data-sidebar="sidebar"
-                    data-mobile="true"
-                    className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
-                    style={
-                        {
-                            '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
-                        } as React.CSSProperties
-                    }
-                    side={side}
-                >
-                    <SheetTitle className="sr-only">Sidebar Navigation</SheetTitle>
-                    <div className="flex h-full w-full flex-col">{children}</div>
-                </SheetContent>
-            </Sheet>
-        );
-    }
-
     return (
         <div
             ref={ref}
-            className="group peer hidden text-sidebar-foreground md:block"
+            className="group peer text-sidebar-foreground"
             data-state={state}
             data-collapsible={state === 'collapsed' ? collapsible : ''}
             data-variant={variant}
             data-side={side}
         >
-            {/* This is what handles the sidebar gap on desktop */}
+            {/* Dark overlay with subtle out-of-focus backdrop blur */}
             <div
+                aria-hidden="true"
+                onClick={() => setOpen(false)}
                 className={cn(
-                    'relative h-svh w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
-                    'group-data-[collapsible=offcanvas]:w-0',
-                    'group-data-[side=right]:rotate-180',
-                    variant === 'floating' || variant === 'inset'
-                        ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]'
-                        : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
+                    'fixed inset-0 z-40 bg-[#1B1717]/60 backdrop-blur-[2px] transition-opacity duration-300 ease-in-out',
+                    open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
                 )}
             />
-            <div
+
+            {/* Slide-in/out sidebar panel with attached toggle button */}
+            <aside
+                aria-label="Main navigation"
                 className={cn(
-                    'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex',
-                    side === 'left'
-                        ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
-                        : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',
-                    // Adjust the padding for floating and inset variants.
-                    variant === 'floating' || variant === 'inset'
-                        ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
-                        : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l',
+                    'fixed inset-y-0 left-0 z-50 flex h-svh w-(--sidebar-width) transition-transform duration-300 ease-in-out will-change-transform',
+                    open ? 'pointer-events-auto translate-x-0' : 'pointer-events-none -translate-x-full',
                     className,
                 )}
                 {...props}
             >
                 <div
                     data-sidebar="sidebar"
-                    className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm"
+                    className="relative flex h-full w-full flex-col border-r border-foreground/20 bg-sidebar shadow-[8px_0px_0px_rgba(27,23,23,0.18)]"
                 >
+                    {/* Toggle button attached to sidebar: left edge of page when closed, top-right of sidebar when open */}
+                    <Button
+                        type="button"
+                        data-sidebar="trigger"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={open ? 'Close Sidebar' : 'Open Sidebar'}
+                        aria-expanded={open}
+                        onClick={toggleSidebar}
+                        className={cn(
+                            'pointer-events-auto absolute top-3.5 right-3 z-50 flex size-9 items-center justify-center rounded-none border border-foreground/25 bg-sidebar text-foreground transition-[transform,background-color,border-color,color] duration-300 ease-in-out hover:border-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                            open ? 'translate-x-0' : 'translate-x-[60px] bg-background',
+                        )}
+                    >
+                        <PanelLeft className="size-4" />
+                        <span className="sr-only">Toggle Sidebar</span>
+                    </Button>
+
                     {children}
                 </div>
-            </div>
+            </aside>
         </div>
     );
 });
@@ -280,11 +278,7 @@ const SidebarInset = React.forwardRef<HTMLDivElement, React.ComponentProps<'main
     return (
         <main
             ref={ref}
-            className={cn(
-                'relative flex min-h-svh flex-1 flex-col bg-background',
-                'peer-data-[variant=inset]:min-h-[calc(100svh-(--spacing(4)))] md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm',
-                className,
-            )}
+            className={cn('relative flex min-h-svh w-full flex-1 flex-col bg-background', className)}
             {...props}
         />
     );

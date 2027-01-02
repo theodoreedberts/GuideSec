@@ -1,5 +1,8 @@
+import { AbstractHexBackground } from '@/components/welcome/abstract-hex-background';
+import { JellyDottedCursor } from '@/components/welcome/jelly-dotted-cursor';
 import { PixelRevealImage, PixelRevealText } from '@/components/welcome/pixel-reveal';
 import { TextReveal, useInViewOnce } from '@/components/welcome/scroll-reveal';
+import { WelcomeGlassOverlay } from '@/components/welcome/welcome-glass-overlay';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -42,8 +45,16 @@ export default function Welcome() {
 
             <div
                 id="top"
-                className="font-montserrat min-h-screen bg-[#EDEBDD] text-[#1B1717] antialiased selection:bg-[#810100] selection:text-[#EDEBDD]"
+                className="font-montserrat relative min-h-screen overflow-x-clip bg-[#EDEBDD] text-[#1B1717] antialiased selection:bg-[#810100] selection:text-[#EDEBDD]"
             >
+                {/* Layer 2: Decorative Abstract Hex Vector (z-[1], autonomous wiggle) */}
+                <AbstractHexBackground />
+
+                {/* Layer 3: Morphing Jelly Dotted Cursor + Trail (z-[2], behind Glass Effect) */}
+                <JellyDottedCursor />
+
+                {/* Layer 4: Translucent Glassmorphism + Prism Light Overlay (z-[3], over background, hexagons & dotted cursor) */}
+                <WelcomeGlassOverlay />
                 {/* Fixed Morphing Navbar: Initial Flat Left-Aligned -> Scrolled iPhone-Style Glass Pill */}
                 <header
                     className={cn(
@@ -90,7 +101,7 @@ export default function Welcome() {
                 {/* Spacer preserving exact initial header height so fixed navbar causes zero layout shift */}
                 <div aria-hidden="true" className="h-[80px]" />
 
-                <main className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">
+                <main className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">
                     {/* Hero Section with Scroll-Triggered Text Reveal */}
                     <section ref={heroSectionRef} className="pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
                         <TextReveal triggered={heroInView} delayMs={0}>
@@ -248,7 +259,7 @@ export default function Welcome() {
                 </main>
 
                 {/* Full-Width Dark Footer */}
-                <footer className="w-full border-t border-[#1B1717] bg-[#1B1717] text-[#EDEBDD]">
+                <footer className="relative z-10 w-full border-t border-[#1B1717] bg-[#1B1717] text-[#EDEBDD]">
                     <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row sm:px-8 lg:px-12">
                         <Link
                             href="#top"

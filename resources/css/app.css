@@ -170,6 +170,10 @@
         .guidesec-page-enter {
             animation: none !important;
         }
+
+        .guidesec-hex-wiggle {
+            animation: none !important;
+        }
     }
 
     @keyframes guidesec-page-enter {
@@ -186,6 +190,30 @@
 
     .guidesec-page-enter {
         animation: guidesec-page-enter 220ms ease-in-out both;
+    }
+
+    @keyframes guidesec-hex-wiggle {
+        0%,
+        100% {
+            transform: translate3d(0, 0, 0) rotate(var(--hex-rot, 0deg));
+        }
+
+        25% {
+            transform: translate3d(var(--hex-wx, 6px), calc(var(--hex-wy, 5px) * -1), 0) rotate(calc(var(--hex-rot, 0deg) + var(--hex-wr, 3.5deg)));
+        }
+
+        50% {
+            transform: translate3d(calc(var(--hex-wx, 6px) * -0.7), var(--hex-wy, 5px), 0) rotate(calc(var(--hex-rot, 0deg) - var(--hex-wr, 3.5deg)));
+        }
+
+        75% {
+            transform: translate3d(calc(var(--hex-wx, 6px) * 0.5), calc(var(--hex-wy, 5px) * 0.6), 0)
+                rotate(calc(var(--hex-rot, 0deg) + calc(var(--hex-wr, 3.5deg) * 0.5)));
+        }
+    }
+
+    .guidesec-hex-wiggle {
+        animation: guidesec-hex-wiggle var(--hex-dur, 3.6s) ease-in-out var(--hex-delay, 0s) infinite;
     }
 
     body {

@@ -69,11 +69,7 @@ export default function TrackShow({ track }: { track: TrackDetail }) {
                                 }
                                 variant={track.category === 'foundations' ? 'secondary' : 'default'}
                             >
-                                {track.category === 'red_team'
-                                    ? 'Red Team'
-                                    : track.category === 'blue_team'
-                                      ? 'Blue Team'
-                                      : 'Foundations'}
+                                {track.category === 'red_team' ? 'Red Team' : track.category === 'blue_team' ? 'Blue Team' : 'Foundations'}
                             </Badge>
                             <CardTitle className="text-2xl">{track.title}</CardTitle>
                             <CardDescription className="max-w-3xl">{track.description}</CardDescription>
@@ -105,7 +101,7 @@ export default function TrackShow({ track }: { track: TrackDetail }) {
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="space-y-2">
-                                    <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">Lessons</div>
+                                    <div className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Lessons</div>
                                     {module.lessons.map((lesson) => (
                                         <Link
                                             key={lesson.lesson_id}
@@ -128,9 +124,7 @@ export default function TrackShow({ track }: { track: TrackDetail }) {
                                                         <span className="flex items-center gap-1 capitalize">
                                                             <BookOpen className="size-3" /> {lesson.lesson_type.replace('_', ' ')}
                                                         </span>
-                                                        {lesson.highest_hint_level > 0 && (
-                                                            <span>· Max Hint: Level {lesson.highest_hint_level}</span>
-                                                        )}
+                                                        {lesson.highest_hint_level > 0 && <span>· Max Hint: Level {lesson.highest_hint_level}</span>}
                                                     </div>
                                                 </div>
                                             </div>
@@ -141,7 +135,7 @@ export default function TrackShow({ track }: { track: TrackDetail }) {
 
                                 {module.assessments.length > 0 && (
                                     <div className="space-y-2 pt-2">
-                                        <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
+                                        <div className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                                             Formative Assessments
                                         </div>
                                         {module.assessments.map((assessment) => (
@@ -156,9 +150,7 @@ export default function TrackShow({ track }: { track: TrackDetail }) {
                                                         <div className="font-medium capitalize">
                                                             {assessment.assessment_type.replace('_', ' ')} Checkpoint
                                                         </div>
-                                                        <div className="text-muted-foreground line-clamp-1 text-xs">
-                                                            {assessment.question_prompt}
-                                                        </div>
+                                                        <div className="text-muted-foreground line-clamp-1 text-xs">{assessment.question_prompt}</div>
                                                     </div>
                                                 </div>
                                                 <Badge variant="outline">Max {assessment.max_score} pts</Badge>

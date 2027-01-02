@@ -74,6 +74,13 @@ export default function Dashboard({ stats, enrolledTracks, earnedBadges, recentA
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard — GuideSec" />
             <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+                    <p className="text-muted-foreground mt-1 text-sm">
+                        Track your cybersecurity learning progress, earned badges, and recent assessments.
+                    </p>
+                </div>
+
                 {!geminiConfigured && (
                     <Alert>
                         <Cpu className="size-4" />
