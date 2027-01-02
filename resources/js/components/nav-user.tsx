@@ -16,7 +16,7 @@ export function NavUser() {
                     variant="ghost"
                     className="group text-foreground hover:border-foreground/25 hover:bg-accent hover:text-foreground focus-visible:outline-primary data-[state=open]:border-foreground data-[state=open]:bg-accent flex h-10 items-center gap-2 rounded-none border border-transparent px-2.5 py-1.5 transition-[background-color,border-color,color] duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
-                    <UserInfo user={auth.user} />
+                    <UserInfo user={auth.user} showRole />
                     <ChevronDown className="text-muted-foreground ml-1 size-4 shrink-0 transition-transform duration-200 ease-in-out group-data-[state=open]:rotate-180" />
                 </Button>
             </DropdownMenuTrigger>

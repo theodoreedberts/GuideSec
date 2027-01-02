@@ -10,6 +10,7 @@ use App\Models\Lesson;
 use App\Models\Module;
 use App\Models\Track;
 use App\Models\UserLessonProgress;
+use App\Services\GeminiClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ use Inertia\Response;
 
 class InstructorController extends Controller
 {
-    public function index(): Response
+    public function index(GeminiClient $gemini): Response
     {
         $tracks = Track::with(['modules.lessons', 'modules.assessments'])
             ->orderByDesc('created_at')
@@ -74,6 +75,8 @@ class InstructorController extends Controller
                 'hint_distribution' => $hintDistribution,
             ],
             'recentGuardrailLogs' => $recentGuardrailLogs,
+            'geminiConfigured' => $gemini->isConfigured(),
+            'geminiModel' => $gemini->model(),
         ]);
     }
 

@@ -1,14 +1,19 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Award, Compass, FlaskConical, LayoutGrid, ShieldAlert } from 'lucide-react';
+import { Award, Compass, FlaskConical, LayoutGrid, MessageSquare, Settings, ShieldAlert } from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
-    const { auth } = usePage<SharedData>().props;
-    const role = auth.user?.role ?? 'learner';
+    const { props, url } = usePage<SharedData>();
+    const role = props.auth.user?.role ?? 'learner';
+
+    const assistantHref = url.startsWith('/instructor')
+        ? '/instructor#ai-assistant'
+        : url.startsWith('/admin')
+          ? '/admin#ai-assistant'
+          : '/dashboard#ai-assistant';
 
     const mainNavItems: NavItem[] = [
         {
@@ -44,7 +49,18 @@ export function AppSidebar() {
         });
     }
 
-    const footerNavItems: NavItem[] = [];
+    mainNavItems.push(
+        {
+            title: 'AI Assistant',
+            url: assistantHref,
+            icon: MessageSquare,
+        },
+        {
+            title: 'Profile & Settings',
+            url: '/settings/profile',
+            icon: Settings,
+        },
+    );
 
     return (
         <Sidebar collapsible="offcanvas" variant="sidebar">
@@ -64,11 +80,9 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            {footerNavItems.length > 0 && (
-                <SidebarFooter>
-                    <NavFooter items={footerNavItems} className="mt-auto" />
-                </SidebarFooter>
-            )}
+            <SidebarFooter className="border-sidebar-border border-t px-4 py-3">
+                <div className="text-[11px] font-medium tracking-wide text-[#1B1717]/60 uppercase">GuideSec · {role}</div>
+            </SidebarFooter>
         </Sidebar>
     );
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AiMentorController;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\DashboardAssistantController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\LessonController;
@@ -17,6 +18,13 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    // Dashboard AI Assistant Proxy (Rate-Limited, Role-Aware)
+    Route::post('assistant/chat', [DashboardAssistantController::class, 'send'])
+        ->middleware('throttle:30,1')
+        ->name('assistant.chat');
+    Route::post('assistant/reset', [DashboardAssistantController::class, 'reset'])
+        ->name('assistant.reset');
 
     // Tracks & Enrollments
     Route::get('tracks', [TrackController::class, 'index'])->name('tracks.index');

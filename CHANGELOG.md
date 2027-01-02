@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated default Gemini model from `gemini-2.5-flash` (HTTP 404 for new users) to `gemini-3.5-flash-lite` in `.env`, `config/services.php`, and `GeminiClient.php`.
 - Aligned `database/migrations/0001_01_01_000000_create_users_table.php`, `UserFactory.php`, `NewPasswordController.php`, and Feature tests (`RegistrationTest`, `ProfileUpdateTest`, `PasswordUpdateTest`) with GuideSec's 13-table UUID schema (`user_id`, `full_name`, `password_hash`, `role`, `skill_level`) so GitHub Actions CI (`./vendor/bin/phpunit`) passes 100% (29 tests, 66 assertions).
 - Fixed HTTP 419 CSRF mismatch in `lessons/show.tsx` when sending AI Mentor requests after Inertia login by prioritizing Laravel's refreshed `XSRF-TOKEN` cookie via the `X-XSRF-TOKEN` header.
+- Unified Learner (`/dashboard`), Instructor (`/instructor`), and Administrator (`/admin`) dashboards under a single GuideSec design system (`#EDEBDD`, `#F2F0E4`, `#1B1717`, `#810100`, `#B30604`, `#00008B`, Montserrat typography, sharp rectangular geometry) with reusable `DashboardShell`, `DashboardAiAssistant`, and `dashboard-primitives` components.
+- Integrated real server-side Gemini API Dashboard AI Assistant (`DashboardAssistantService`, `DashboardAssistantController`, `POST /assistant/chat`, `POST /assistant/reset`) reusing `GeminiClient` and `GuardrailEngine` with role-based context authorization, persistent desktop right panel, responsive mobile/tablet drawer, and automated feature tests (`DashboardAssistantTest`).
 
 ## [0.1.0] - 2026-12-30
 
