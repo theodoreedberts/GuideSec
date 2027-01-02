@@ -76,11 +76,11 @@ export default function InstructorIndex({ tracks, telemetry, recentGuardrailLogs
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Instructor & Research Telemetry — GuideSec" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+                <div className="text-center">
+                    <h1 className="flex items-center justify-center gap-2 text-2xl font-bold tracking-tight">
                         <FlaskConical className="size-6" /> Instructor Studio &amp; ICAIE Research Telemetry
                     </h1>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-muted-foreground mt-1 text-sm">
                         Author cybersecurity tracks and audit anonymized Socratic dialogue telemetry &amp; ethical guardrail logs.
                     </p>
                 </div>
@@ -181,8 +181,7 @@ export default function InstructorIndex({ tracks, telemetry, recentGuardrailLogs
                                             </Badge>
                                         </div>
                                         <div className="text-muted-foreground mt-1 text-xs">
-                                            {track.modules.length} modules ·{' '}
-                                            {track.modules.reduce((acc, m) => acc + m.lessons_count, 0)} lessons
+                                            {track.modules.length} modules · {track.modules.reduce((acc, m) => acc + m.lessons_count, 0)} lessons
                                         </div>
                                     </div>
                                     <Button variant="outline" size="sm" onClick={() => togglePublish(track.track_id)}>

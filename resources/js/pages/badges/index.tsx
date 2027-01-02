@@ -24,9 +24,9 @@ export default function BadgesIndex({ badges }: { badges: BadgeItem[] }) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Badges — GuideSec" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
+                <div className="text-center">
                     <h1 className="text-2xl font-bold tracking-tight">Achievement Badges</h1>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-muted-foreground mt-1 text-sm">
                         Earned automatically for independent problem-solving and balanced Red Team / Blue Team exploration.
                     </p>
                 </div>
@@ -37,7 +37,7 @@ export default function BadgesIndex({ badges }: { badges: BadgeItem[] }) {
                             <CardHeader>
                                 <div className="flex items-center justify-between">
                                     <div
-                                        className={`flex size-10 items-center justify-center rounded-full ${
+                                        className={`flex size-10 items-center justify-center rounded-none ${
                                             badge.earned ? 'bg-amber-500/15 text-amber-500' : 'bg-muted text-muted-foreground'
                                         }`}
                                     >
