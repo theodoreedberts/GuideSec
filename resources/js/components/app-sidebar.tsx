@@ -63,9 +63,9 @@ export function AppSidebar() {
     );
 
     return (
-        <Sidebar collapsible="offcanvas" variant="sidebar">
-            <SidebarHeader className="border-sidebar-border h-16 justify-center border-b pr-14">
-                <SidebarMenu>
+        <Sidebar collapsible="icon" variant="sidebar">
+            <SidebarHeader className="border-sidebar-border h-16 justify-center border-b pr-14 group-data-[collapsible=icon]:pr-0">
+                <SidebarMenu className="group-data-[collapsible=icon]:hidden">
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href="/dashboard" prefetch>
@@ -80,7 +80,7 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            <SidebarFooter className="border-sidebar-border border-t px-4 py-3">
+            <SidebarFooter className="border-sidebar-border border-t px-4 py-3 group-data-[collapsible=icon]:hidden">
                 <div className="text-[11px] font-medium tracking-wide text-[#1B1717]/60 uppercase">GuideSec · {role}</div>
             </SidebarFooter>
         </Sidebar>

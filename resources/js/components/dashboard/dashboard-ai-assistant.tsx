@@ -25,10 +25,11 @@ import {
     type WorkspaceData,
     type WorkspaceProject,
 } from './assistant-workspace-sidebar';
+import { MinimizedAssistantRail } from './minimized-assistant-rail';
 
 export type AssistantContext = 'learner' | 'instructor' | 'admin';
 
-type AssistantMode = 'closed' | 'floating' | 'fullscreen';
+type AssistantMode = 'closed' | 'minimized' | 'floating' | 'fullscreen';
 
 interface AssistantMessage {
     id: string;
@@ -126,7 +127,7 @@ export function DashboardAiAssistant({
 
     useEffect(() => {
         modeRef.current = mode;
-        if (mode !== 'closed') {
+        if (mode === 'floating' || mode === 'fullscreen') {
             setHasUnread(false);
             scrollToBottom();
         }
@@ -158,7 +159,7 @@ export function DashboardAiAssistant({
     useEffect(() => {
         const handleHash = () => {
             if (window.location.hash === '#ai-assistant') {
-                setMode((prev) => (prev === 'closed' ? 'floating' : prev));
+                setMode((prev) => (prev === 'closed' || prev === 'minimized' ? 'floating' : prev));
                 setHasUnread(false);
             }
         };
@@ -467,7 +468,7 @@ export function DashboardAiAssistant({
 
             setMessages((prev) => [...prev, assistantMsg]);
 
-            if (modeRef.current === 'closed') {
+            if (modeRef.current === 'closed' || modeRef.current === 'minimized') {
                 setHasUnread(true);
             } else {
                 scrollToBottom();
@@ -817,8 +818,8 @@ export function DashboardAiAssistant({
                         )}
                         <button
                             type="button"
-                            onClick={() => setMode('closed')}
-                            title="Minimize"
+                            onClick={() => setMode('minimized')}
+                            title="Minimize to vertical sidebar"
                             aria-label="Minimize AI Assistant"
                             className="inline-flex size-7 items-center justify-center rounded-none text-[#EDEBDD]/85 transition-colors hover:bg-[#630000] hover:text-[#EDEBDD]"
                         >
@@ -872,6 +873,43 @@ export function DashboardAiAssistant({
                     </div>
                 </form>
             </section>
+        );
+    } else if (mode === 'minimized') {
+        overlay = (
+            <MinimizedAssistantRail
+                workspace={workspace}
+                activeConversationId={activeConversationId}
+                geminiConfigured={geminiConfigured}
+                geminiModel={geminiModel}
+                hasUnread={hasUnread}
+                exportingPdf={exportingPdf}
+                onExpandFloating={() => setMode('floating')}
+                onOpenFullscreen={() => setMode('fullscreen')}
+                onCloseToBubble={() => setMode('closed')}
+                onExportPdf={handleExportPdf}
+                onNewStandaloneConversation={() => {
+                    startNewConversation(null);
+                    setMode('floating');
+                }}
+                onSelectConversation={(conv) => {
+                    setMode('floating');
+                    void selectConversation(conv);
+                }}
+                onOpenProject={(project) => {
+                    selectProject(project);
+                    setMode('fullscreen');
+                }}
+                onNewChatInProject={(projectId) => {
+                    startNewConversation(projectId);
+                    setMode('floating');
+                }}
+                onCreateProject={createProject}
+                onRenameProject={renameProject}
+                onDeleteProject={deleteProject}
+                onTogglePin={togglePin}
+                onMoveConversation={moveConversation}
+                onDeleteConversation={deleteConversation}
+            />
         );
     } else {
         overlay = (

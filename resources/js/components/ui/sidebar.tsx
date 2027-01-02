@@ -164,6 +164,73 @@ const Sidebar = React.forwardRef<
         );
     }
 
+    if (collapsible === 'icon') {
+        return (
+            <div
+                ref={ref}
+                className="group peer text-sidebar-foreground"
+                data-state={state}
+                data-collapsible={state === 'collapsed' ? 'icon' : ''}
+                data-variant={variant}
+                data-side={side}
+            >
+                {/* Mobile backdrop when expanded */}
+                <div
+                    aria-hidden="true"
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                        'fixed inset-0 z-40 bg-[#1B1717]/55 backdrop-blur-[1px] transition-opacity duration-200 md:hidden',
+                        open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
+                    )}
+                />
+
+                {/* Desktop layout spacer so content never hides behind fixed sidebar */}
+                <div
+                    aria-hidden="true"
+                    className={cn(
+                        'hidden shrink-0 transition-[width] duration-200 ease-in-out md:block',
+                        open ? 'w-(--sidebar-width)' : 'w-16',
+                    )}
+                />
+
+                {/* Fixed left sidebar: full width when open, icon-only (w-16) when minimized on desktop */}
+                <aside
+                    aria-label="Main navigation"
+                    className={cn(
+                        'fixed inset-y-0 left-0 z-50 flex h-svh flex-col border-r border-foreground/20 bg-sidebar transition-[width,transform] duration-200 ease-in-out',
+                        open
+                            ? 'w-(--sidebar-width) translate-x-0 shadow-[4px_0_16px_rgba(27,23,23,0.12)] md:shadow-none'
+                            : 'w-(--sidebar-width) -translate-x-full md:w-16 md:translate-x-0',
+                        className,
+                    )}
+                    {...props}
+                >
+                    <div data-sidebar="sidebar" className="relative flex h-full w-full flex-col overflow-hidden">
+                        {/* Toggle button: top-right when expanded, centered in top header when minimized */}
+                        <Button
+                            type="button"
+                            data-sidebar="trigger"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={open ? 'Minimize Sidebar' : 'Expand Sidebar'}
+                            aria-expanded={open}
+                            onClick={toggleSidebar}
+                            className={cn(
+                                'absolute top-3.5 z-50 flex size-9 items-center justify-center rounded-none border border-foreground/20 bg-sidebar text-foreground transition-colors hover:border-[#810100] hover:bg-sidebar-accent hover:text-[#810100] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#810100]',
+                                open ? 'right-3' : 'left-1/2 -translate-x-1/2',
+                            )}
+                        >
+                            <PanelLeft className="size-4" />
+                            <span className="sr-only">Toggle Sidebar</span>
+                        </Button>
+
+                        {children}
+                    </div>
+                </aside>
+            </div>
+        );
+    }
+
     return (
         <div
             ref={ref}
@@ -445,7 +512,13 @@ const SidebarMenuButton = React.forwardRef<
     return (
         <Tooltip>
             <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent side="right" align="center" hidden={state !== 'collapsed' || isMobile} {...tooltip} />
+            <TooltipContent
+                side="right"
+                align="center"
+                hidden={state !== 'collapsed' || isMobile}
+                className="z-[10000] rounded-none border border-[#1B1717]/20 bg-[#1B1717] px-2.5 py-1 text-xs font-medium text-[#EDEBDD]"
+                {...tooltip}
+            />
         </Tooltip>
     );
 });
