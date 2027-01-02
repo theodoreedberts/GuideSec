@@ -19,12 +19,34 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-    // Dashboard AI Assistant Proxy (Rate-Limited, Role-Aware)
+    // Dashboard AI Assistant Workspace & Proxy (Rate-Limited, Role-Aware)
+    Route::get('assistant/workspace', [DashboardAssistantController::class, 'workspace'])
+        ->name('assistant.workspace');
     Route::post('assistant/chat', [DashboardAssistantController::class, 'send'])
         ->middleware('throttle:30,1')
         ->name('assistant.chat');
     Route::post('assistant/reset', [DashboardAssistantController::class, 'reset'])
         ->name('assistant.reset');
+
+    Route::post('assistant/conversations', [DashboardAssistantController::class, 'createConversation'])
+        ->name('assistant.conversations.store');
+    Route::get('assistant/conversations/{conversation}', [DashboardAssistantController::class, 'showConversation'])
+        ->name('assistant.conversations.show');
+    Route::get('assistant/conversations/{conversation}/export-pdf', [DashboardAssistantController::class, 'exportPdf'])
+        ->name('assistant.conversations.export-pdf');
+    Route::patch('assistant/conversations/{conversation}/pin', [DashboardAssistantController::class, 'togglePin'])
+        ->name('assistant.conversations.pin');
+    Route::patch('assistant/conversations/{conversation}/move', [DashboardAssistantController::class, 'moveConversation'])
+        ->name('assistant.conversations.move');
+    Route::delete('assistant/conversations/{conversation}', [DashboardAssistantController::class, 'deleteConversation'])
+        ->name('assistant.conversations.destroy');
+
+    Route::post('assistant/projects', [DashboardAssistantController::class, 'storeProject'])
+        ->name('assistant.projects.store');
+    Route::patch('assistant/projects/{project}', [DashboardAssistantController::class, 'updateProject'])
+        ->name('assistant.projects.update');
+    Route::delete('assistant/projects/{project}', [DashboardAssistantController::class, 'deleteProject'])
+        ->name('assistant.projects.destroy');
 
     // Tracks & Enrollments
     Route::get('tracks', [TrackController::class, 'index'])->name('tracks.index');

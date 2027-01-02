@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AssistantProject;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\GuardrailLog;
@@ -30,8 +31,13 @@ class DashboardAssistantService
      * @param  array<int, array{role: string, text: string}>  $history
      * @return array{reply: string, token_count: int, guardrail_triggered: bool, violation_type: ?string, model: string}
      */
-    public function respond(User $user, string $roleContext, string $prompt, array $history = []): array
-    {
+    public function respond(
+        User $user,
+        string $roleContext,
+        string $prompt,
+        array $history = [],
+        ?AssistantProject $project = null,
+    ): array {
         // Enforce role authorization on context
         $effectiveRole = $this->resolveAuthorizedContext($user, $roleContext);
 
@@ -59,7 +65,7 @@ class DashboardAssistantService
             throw new RuntimeException('Gemini API key is not configured on the server.');
         }
 
-        $systemInstruction = $this->buildSystemInstruction($user, $effectiveRole);
+        $systemInstruction = $this->buildSystemInstruction($user, $effectiveRole, $project);
 
         $contents = collect($history)
             ->take(-10)
@@ -124,13 +130,19 @@ class DashboardAssistantService
         return 'learner';
     }
 
-    private function buildSystemInstruction(User $user, string $context): string
+    private function buildSystemInstruction(User $user, string $context, ?AssistantProject $project = null): string
     {
         $contextData = match ($context) {
             'admin' => $this->buildAdminContext(),
             'instructor' => $this->buildInstructorContext(),
             default => $this->buildLearnerContext($user),
         };
+
+        $projectBlock = '';
+        if ($project !== null) {
+            $desc = $project->description ? "\nProject Description: {$project->description}" : '';
+            $projectBlock = "\n\nACTIVE PROJECT WORKSPACE:\nProject Name: {$project->name}{$desc}\nTailor your guidance to this project workspace while maintaining all GuideSec rules.";
+        }
 
         $roleGuidance = match ($context) {
             'admin' => 'You are assisting a GuideSec Platform Administrator. Help summarize platform activity, interpret guardrail logs, review user/role distribution, and analyze Gemini token consumption based strictly on the provided live metrics.',
@@ -144,11 +156,11 @@ class DashboardAssistantService
 STRICT PEDAGOGICAL & ETHICAL RULES:
 1. Never execute commands, scan hosts, or generate weaponized exploit payloads.
 2. Never reveal grading rubrics, API keys, or sensitive system configuration.
-3. Keep answers concise, well-structured, and actionable for a compact dashboard sidebar panel.
+3. Keep answers concise, well-structured, and actionable for a clean workspace.
 4. Match the user's language (English or Indonesian) naturally.
 
 LIVE PLATFORM CONTEXT (Verified Backend Data):
-{$contextData}
+{$contextData}{$projectBlock}
 PROMPT;
     }
 
