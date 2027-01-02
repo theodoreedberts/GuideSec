@@ -2,6 +2,7 @@ import { AbstractHexBackground } from '@/components/welcome/abstract-hex-backgro
 import { JellyDottedCursor } from '@/components/welcome/jelly-dotted-cursor';
 import { PixelRevealImage, PixelRevealText } from '@/components/welcome/pixel-reveal';
 import { TextReveal, useInViewOnce } from '@/components/welcome/scroll-reveal';
+import { TerminalTagline } from '@/components/welcome/terminal-tagline';
 import { WelcomeGlassOverlay } from '@/components/welcome/welcome-glass-overlay';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
@@ -204,6 +205,8 @@ export default function Welcome() {
                                 />
                             </div>
                         </div>
+
+                        <TerminalTagline />
                     </section>
 
                     {/* Feature Section: Asymmetric Bento Grid with Scroll-Triggered Reveal */}

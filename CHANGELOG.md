@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implemented secure server-side **Download PDF** offline learning-material export (`barryvdh/laravel-dompdf`, `ConversationPdfService`, `resources/views/pdf/conversation.blade.php`, `GET /assistant/conversations/{conversation}/export-pdf`) with strict ownership authorization, safe GFM Markdown/code/table rendering, GuideSec branding, Table of Contents, and page numbering.
 - Added ChatGPT-style **Minimized Vertical Icon Sidebar** (`MinimizedAssistantRail`) for Learner, Instructor, and Administrator dashboards (`position: fixed`, `z-[9999]`, right edge, zero dashboard layout shift) preserving all AI Assistant menus & actions (Expand Floating, New Standalone Conversation, Search, Projects with inline Create/Rename/Delete, Pinned Chats, Recent Chats with Pin/Move/Delete, Full-Screen Workspace, Download PDF, Gemini Status, and Hide Sidebar).
 - Updated main left navigation sidebar (`AppSidebar`, `ui/sidebar.tsx`, `NavMain`, `AppSidebarHeader`) to `collapsible="icon"` so minimizing collapses it into a compact `64px` icon-only vertical rail with hover tooltips instead of hiding it off-screen.
+- Added animated terminal-inspired tagline **"LEARN. PRACTICE. DEFEND."** (`TerminalTagline`) directly beneath the Red/Blue Team hat animation on `welcome.tsx` with typewriter loop, blinking cursor, Red/Blue accents, zero layout shift, and `prefers-reduced-motion` support.
 
 ## [0.1.0] - 2026-12-30
 
